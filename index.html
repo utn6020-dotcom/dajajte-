@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>تطبيق دجاجتي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #fffbeb;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* شاشة الترحيب */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #fef3c7 0%, #ffffff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #welcomeScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .chicken-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .chicken-body {
+      font-size: 6.5rem;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    /* حركة الجناح للترحيب */
+    .waving-wing {
+      position: absolute;
+      right: 8px;
+      top: 52px;
+      font-size: 2.6rem;
+      transform-origin: left center;
+      animation: waveWing 0.65s infinite alternate ease-in-out;
+      z-index: 3;
+    }
+
+    @keyframes waveWing {
+      from { transform: rotate(-20deg) translateY(0); }
+      to { transform: rotate(32deg) translateY(-10px); }
+    }
+
+    .welcome-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #b45309;
+      margin: 0 0 8px;
+    }
+
+    .welcome-sub {
+      font-size: 1.05rem;
+      color: #78350f;
+      margin: 0 0 28px;
+      font-weight: 600;
+    }
+
+    .enter-btn {
+      background: #d97706;
+      color: #ffffff;
+      border: 0;
+      padding: 14px 42px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(217, 119, 6, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .enter-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* الصفحة الرئيسية */
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 16px 40px;
+    }
+
+    header {
+      text-align: center;
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+      border: 1px solid #fde68a;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 12px;
+    }
+
+    .products {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .product-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .product-icon {
+      font-size: 2.2rem;
+      background: #fef3c7;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .product-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: block;
+    }
+
+    .product-price {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #d97706;
+    }
+
+    .add-btn {
+      background: #d97706;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .add-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* سلة الطلبات */
+    .cart-box {
+      margin-top: 22px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      border: 2px solid #f1f5f9;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cart-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 0;
+      color: #ef4444;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .cart-list {
+      font-size: 0.92rem;
+      color: #334155;
+      line-height: 1.9;
+      min-height: 28px;
+      margin-bottom: 12px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #0f172a;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .order-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .order-btn:active {
+      opacity: 0.9;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الترحيب مع الدجاجة التي تلوح بجناحها -->
+  <div id="welcomeScreen">
+    <div class="chicken-wrapper">
+      <div class="chicken-body">🐔</div>
+      <div class="waving-wing">👋</div>
+    </div>
+    <h1 class="welcome-title">أهلاً بك في تطبيق دجاجتي</h1>
+    <p class="welcome-sub">دجاج طازج يومياً وبأفضل الأسعار 🍗</p>
+    <button class="enter-btn" onclick="enterApp()">دخول إلى المتجر</button>
+  </div>
+
+  <!-- واجهة التطبيق الرئيسية -->
+  <div class="app-container">
+    <header>
+      <h1>🐔 تطبيق دجاجتي</h1>
+      <p>اطلب دجاجك الطازج الآن بضغطة زر</p>
+    </header>
+
+    <h2 class="section-title">المنتجات المتوفرة:</h2>
+
+    <div class="products">
+      <div class="product-card">
+        <div class="product-info">
+          <div class="product-icon">🍗</div>
+          <div>
+            <span class="product-name">كيلو دجاج كامل</span>
+            <span class="product-price">3,500 د.ع</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addToCart('كيلو دجاج', 3500)">إضافة +</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-info">
+          <div class="product-icon">🥩</div>
+          <div>
+            <span class="product-name">صدر دجاج</span>
+            <span class="product-price">5,000 د.ع</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addToCart('صدر دجاج', 5000)">إضافة +</button>
+      </div>
+
+      <div class="product-card">
+        <div class="product-info">
+          <div class="product-icon">🍖</div>
+          <div>
+            <span class="product-name">أجنحة دجاج</span>
+            <span class="product-price">5,000 د.ع</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addToCart('أجنحة دجاج', 5000)">إضافة +</button>
+      </div>
+    </div>
+
+    <div class="cart-box">
+      <div class="cart-header">
+        <span class="cart-title">🛒 سلة الطلبات</span>
+        <button class="clear-btn" onclick="clearCart()">مسح الكل</button>
+      </div>
+      <div class="cart-list" id="cartList">السلة فارغة حالياً.</div>
+      <div class="total-row">
+        <span>المجموع الكلي:</span>
+        <span id="totalPrice">0 د.ع</span>
+      </div>
+      <button class="order-btn" onclick="confirmOrder()">تأكيد الطلب</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const cart = {};
+    const cartListEl = document.getElementById("cartList");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const statusMsgEl = document.getElementById("statusMsg");
+
+    function enterApp() {
+      document.getElementById("welcomeScreen").classList.add("hide");
+    }
+
+    function addToCart(name, price) {
+      if (!cart[name]) {
+        cart[name] = { qty: 0, price: price };
+      }
+      cart[name].qty += 1;
+      statusMsgEl.textContent = "";
+      renderCart();
+    }
+
+    function clearCart() {
+      for (const key in cart) {
+        delete cart[key];
+      }
+      statusMsgEl.textContent = "";
+      renderCart();
+    }
+
+    function renderCart() {
+      const items = Object.keys(cart);
+      if (items.length === 0) {
+        cartListEl.textContent = "السلة فارغة حالياً.";
+        totalPriceEl.textContent = "0 د.ع";
+        return;
+      }
+
+      let html = "";
+      let total = 0;
+
+      items.forEach(name => {
+        const item = cart[name];
+        const sub = item.qty * item.price;
+        total += sub;
+        html += `• ${name} × ${item.qty} = ${sub.toLocaleString()} د.ع<br>`;
+      });
+
+      cartListEl.innerHTML = html;
+      totalPriceEl.textContent = `${total.toLocaleString()} د.ع`;
+    }
+
+    function confirmOrder() {
+      if (Object.keys(cart).length === 0) {
+        statusMsgEl.style.color = "#ef4444";
+        statusMsgEl.textContent = "يرجى إضافة منتج واحد على الأقل!";
+        return;
+      }
+      statusMsgEl.style.color = "#16a34a";
+      statusMsgEl.textContent = "تم استلام طلبك بنجاح! شكراً لطلبك من تطبيق دجاجتي ✅";
+    }
+  </script>
+</body>
+</html>
